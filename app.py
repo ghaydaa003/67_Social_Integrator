@@ -46,6 +46,17 @@ app = Flask(__name__)
 # Signs the session cookie that holds the user's Mastodon token.
 app.secret_key = FLASK_SECRET_KEY or "development-only-key"
 
+# Flask's session is a cookie in the user's browser. FLASK_SECRET_KEY signs it,
+# so nobody can change or forge it - but its contents can still be read by
+# whoever holds it. These two settings are what actually protect it:
+app.config["SESSION_COOKIE_HTTPONLY"] = True   # JavaScript on the page cannot read it
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # other websites cannot make the browser send it
+# (SESSION_COOKIE_SECURE belongs here too, but it needs HTTPS and we run on http://127.0.0.1.)
+
+# The posts table must exist before any route runs. Doing it here, and not only
+# in the __main__ block below, means it also happens under "flask run".
+create_table()
+
 
 def mastodon_client(access_token=None):
     """One place that builds a Mastodon connection, so the keys live here only."""
@@ -90,7 +101,11 @@ def callback():
     try:
         client = mastodon_client()
         token = client.log_in(code=code, redirect_uri=REDIRECT_URI, scopes=["read"])
-        # The token is kept on the SERVER, in the session - never sent to the page.
+        # The token goes into Flask's session, which is a SIGNED COOKIE in the
+        # user's browser: it cannot be forged or altered without
+        # FLASK_SECRET_KEY, but whoever holds the cookie can read it.
+        # The page's JavaScript cannot (SESSION_COOKIE_HTTPONLY above), and
+        # /api/me deliberately returns only a name and true/false.
         session["mastodon_token"] = token
         session["mastodon_user"] = client.account_verify_credentials()["acct"]
     except MastodonError:
@@ -128,7 +143,7 @@ def api_posts():
             date_from=request.args.get("from") or None,
             date_to=request.args.get("to") or None,
         )
-        return jsonify(posts)
+        return jsonify({"posts": posts})
     except Exception as error:
         return jsonify({"error": "Could not read the posts: %s" % error}), 500
 
@@ -137,7 +152,7 @@ def api_posts():
 def api_authors():
     """All author names, for Person 5's dropdown."""
     try:
-        return jsonify(get_authors())
+        return jsonify({"authors": get_authors()})
     except Exception as error:
         return jsonify({"error": "Could not read the authors: %s" % error}), 500
 
@@ -154,7 +169,7 @@ def api_refresh():
     errors = []
 
     try:
-        posts.extend(fetch_youtube())
+        posts.extend(fetch_youtube(errors))
     except Exception as error:
         errors.append("YouTube: %s" % error)
 
@@ -182,5 +197,4 @@ def api_refresh():
 
 
 if __name__ == "__main__":
-    create_table()
     app.run(host="127.0.0.1", port=5000, debug=True)

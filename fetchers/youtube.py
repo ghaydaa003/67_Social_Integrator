@@ -142,13 +142,15 @@ def _videos_from_playlist(playlist_id, channel_title):
     return posts
 
 
-def fetch_youtube():
+def fetch_youtube(errors=None):
     """
     The newest videos from every channel in channels.py, in the common format.
 
-    A channel whose handle is wrong is skipped, so one typo does not stop
-    the others. A key or network problem stops everything and is reported,
-    because it affects every channel equally.
+    A channel whose handle is wrong is skipped, so one typo does not stop the
+    others - but the skip is not silent: pass the list that /api/refresh shows
+    to the user as "errors" and the channel's name is added to it.
+    A key or network problem stops everything and is raised, because it
+    affects every channel equally.
     """
     if not YOUTUBE_API_KEY:
         raise RuntimeError("No YouTube API key: YOUTUBE_API_KEY is empty in .env.")
@@ -157,6 +159,9 @@ def fetch_youtube():
     for handle in CHANNELS:
         playlist_id, channel_title = _uploads_playlist(handle)
         if not playlist_id:
+            if errors is not None:
+                errors.append("YouTube: no channel found for %s - check the handle "
+                              "in channels.py." % handle)
             continue
         posts.extend(_videos_from_playlist(playlist_id, channel_title))
     return posts

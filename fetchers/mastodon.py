@@ -131,7 +131,11 @@ def fetch_mastodon(access_token, limit=TIMELINE_LIMIT):
 
 
 if __name__ == "__main__":
-    # Test this file on its own:  python fetchers/mastodon.py
+    # Test this file on its own, FROM THE MAIN PROJECT FOLDER:
+    #     python -m fetchers.mastodon
+    # Not 'python fetchers/mastodon.py': this file is called mastodon.py,
+    # the same as the library, so Python would import this file instead of
+    # the library and fail with an ImportError.
     import sys
 
     from config import MASTODON_TEST_TOKEN
