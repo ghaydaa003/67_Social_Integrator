@@ -32,25 +32,11 @@ from config import (
 )
 
 # ---------------------------------------------------------------------------
-# Person 2's database is REAL now.  Person 1's fetchers are not written yet.
+# The other people's parts.  No fake data anywhere any more.
 # ---------------------------------------------------------------------------
-from db.database import create_table, get_authors, get_posts, save_posts
-
-# When Person 1 pushes the fetchers: set this to False and delete the
-# "if USE_FAKE_FETCHERS:" block.  Nothing else in this file changes.
-USE_FAKE_FETCHERS = True
-
-if USE_FAKE_FETCHERS:
-
-    def fetch_youtube():
-        return []
-
-    def fetch_mastodon(access_token):
-        return []
-
-else:
-    from fetchers.mastodon import fetch_mastodon
-    from fetchers.youtube import fetch_youtube
+from db.database import create_table, get_authors, get_posts, save_posts   # Person 2
+from fetchers.mastodon import fetch_mastodon                               # Person 1
+from fetchers.youtube import fetch_youtube                                 # Person 1
 
 
 # ---------------------------------------------------------------------------
