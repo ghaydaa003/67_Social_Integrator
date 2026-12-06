@@ -28,5 +28,7 @@ REDIRECT_URI = "http://127.0.0.1:5000/callback"
 # Flask uses this to protect the login session.
 FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "dev-only-change-me")
 
-# The database file (created automatically if missing)
-DATABASE_FILE = "posts.db"
+# The database file (created automatically if missing).
+# Built from this file's own folder, so it is always the project's posts.db,
+# no matter which folder the app is started from.
+DATABASE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "posts.db")
