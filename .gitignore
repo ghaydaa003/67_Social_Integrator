@@ -1,0 +1,4 @@
+venv/
+.env
+posts.db
+__pycache__/
