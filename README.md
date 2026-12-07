@@ -169,9 +169,11 @@ post when the internet is down or a platform is failing.
 - **No key is written in the code.** They live in `.env`, which is listed in
   `.gitignore` and has never been committed. `config.py` reads them and every
   other file imports them from there. `.env.example` shows the names only.
-- **The Mastodon token stays on the server**, inside Flask's session, signed with
-  `FLASK_SECRET_KEY`. It is never sent to the browser; `/api/me` returns only a
-  name and true/false.
+- **The Mastodon token is kept in Flask's session**, which is a cookie in the
+  user's browser, signed with `FLASK_SECRET_KEY`: nobody can forge or change it,
+  but it is not encrypted. The page's JavaScript cannot read it (`HttpOnly`),
+  other websites cannot make the browser send it (`SameSite=Lax`), and
+  `/api/me` returns only a name and true/false.
 - **We ask for the `read` scope only.** The app cannot post, follow or delete
   anything on the user's behalf.
 - **SQL uses `?` placeholders**, never text pasted into the query, so a filter
