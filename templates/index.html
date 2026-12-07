@@ -1,1 +1,90 @@
-<!-- templates/index.html (Persons 4 + 5): the empty page shell -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Social Media Integrator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ===================================================================
+     P5 - Person 5 owns the top bar and the filter bar.
+     P4 - Person 4 owns everything inside <div id="feed">.
+     This file is only the empty frame. JavaScript fills it.
+     =================================================================== -->
+
+<header class="topbar">
+  <div class="bar-inner">
+
+    <!-- P5: the name of the site -->
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Social Integrator</span>
+      <span class="brand-sub">YouTube + Mastodon</span>
+    </div>
+
+    <!-- P5: filled by app.js with either the login link or the username -->
+    <div class="account" id="login-area"></div>
+
+    <!-- P5: asks the server to go and fetch new posts -->
+    <button type="button" id="refresh-button" class="btn btn-primary">Refresh</button>
+
+  </div>
+</header>
+
+<!-- P5: the filter bar. The names here must match the API contract:
+     platform, author, from, to -->
+<section class="filterbar">
+  <div class="bar-inner">
+
+    <label class="field">
+      <span class="field-label">Platform</span>
+      <select id="filter-platform">
+        <option value="">All platforms</option>
+        <option value="youtube">YouTube</option>
+        <option value="mastodon">Mastodon</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="field-label">Author</span>
+      <select id="filter-author">
+        <option value="">All authors</option>
+        <!-- app.js adds one <option> per name from /api/authors -->
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="field-label">From</span>
+      <input type="date" id="filter-from">
+    </label>
+
+    <label class="field">
+      <span class="field-label">To</span>
+      <input type="date" id="filter-to">
+    </label>
+
+    <button type="button" id="apply-button" class="btn">Apply</button>
+    <button type="button" id="clear-button" class="btn btn-quiet">Clear</button>
+
+  </div>
+</section>
+
+<main class="page">
+
+  <!-- P5: one line of text: errors, "5 new posts", "no posts match" -->
+  <p id="message" class="message" hidden></p>
+
+  <!-- P5: how many posts are being shown -->
+  <p id="count" class="count"></p>
+
+  <!-- P4: renderPosts() empties this and puts one card per post inside -->
+  <div id="feed"></div>
+
+</main>
+
+<script src="/static/cards.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -2,3 +2,4 @@ venv/
 .env
 posts.db
 __pycache__/
+.claude/
